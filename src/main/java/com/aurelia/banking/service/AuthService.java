@@ -1,6 +1,7 @@
 package com.aurelia.banking.service;
 
 import com.aurelia.banking.dto.LoginRequest;
+import com.aurelia.banking.dto.OtpLoginResponse;
 import com.aurelia.banking.dto.RegisterRequest;
 import com.aurelia.banking.entity.Role;
 import com.aurelia.banking.entity.User;
@@ -51,7 +52,7 @@ public class AuthService {
         userRepository.save(user);
     }
 
-    public String login(LoginRequest request) {
+    public OtpLoginResponse login(LoginRequest request) {
 
         User user = userRepository
                 .findByEmail(request.getEmail())
@@ -68,12 +69,16 @@ public class AuthService {
             throw new RuntimeException("Password Invalid");
         }
 
-        otpService.generateOtp(
+        String otp=otpService.generateOtp(
                 user.getPhoneNumber(),
                 "LOGIN"
         );
 
-        return user.getPhoneNumber();
+        return new OtpLoginResponse(
+                "OTP required",
+                user.getPhoneNumber(),
+                otp
+        );
     }
 
     public void requestPasswordReset(String phoneNumber) {

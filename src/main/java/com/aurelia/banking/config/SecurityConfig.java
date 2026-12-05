@@ -38,8 +38,8 @@ public class SecurityConfig {
                 )
 
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/api/transactions/**").hasRole("CUSTOMER")
                         .anyRequest().authenticated()
                 )

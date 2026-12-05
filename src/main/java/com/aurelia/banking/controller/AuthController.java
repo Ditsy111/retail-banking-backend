@@ -43,15 +43,7 @@ public class AuthController {
     public ResponseEntity<OtpLoginResponse> login(
             @Valid @RequestBody LoginRequest request) {
 
-        String phoneNumber =
-                authService.login(request);
-
-        return ResponseEntity.ok(
-                new OtpLoginResponse(
-                        "OTP required",
-                        phoneNumber
-                )
-        );
+        return ResponseEntity.ok(authService.login(request));
     }
 
     @PostMapping("/password/request")

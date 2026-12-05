@@ -3,6 +3,7 @@ package com.aurelia.banking.service;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
@@ -13,13 +14,17 @@ import java.util.Date;
 @Service
 public class JwtService {
 
-    private static final String SECRET =
-            "myVerySecretKeyForJwtAuthenticationWhichMustBeLongEnough123";
 
-    private final SecretKey secretKey =
-            Keys.hmacShaKeyFor(
-                    SECRET.getBytes(StandardCharsets.UTF_8)
-            );
+    private final SecretKey secretKey;
+
+    public JwtService(
+            @Value("${JWT_SECRET:myVerySecretKeyForJwtAuthenticationWhichMustBeLongEnough123}")
+            String secret
+    ) {
+        this.secretKey = Keys.hmacShaKeyFor(
+                secret.getBytes(StandardCharsets.UTF_8)
+        );
+    }
 
     public String generateToken(String email) {
 
