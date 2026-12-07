@@ -81,14 +81,14 @@ public class AuthService {
         );
     }
 
-    public void requestPasswordReset(String phoneNumber) {
+    public String requestPasswordReset(String phoneNumber) {
 
         userRepository
                 .findByPhoneNumber(phoneNumber)
                 .orElseThrow(() ->
                         new RuntimeException("User not found"));
 
-        otpService.generateOtp(
+        return otpService.generateOtp(
                 phoneNumber,
                 "PASSWORD_RESET"
         );

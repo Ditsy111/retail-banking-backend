@@ -9,7 +9,6 @@ import com.aurelia.banking.service.RefreshTokenService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -47,15 +46,22 @@ public class AuthController {
     }
 
     @PostMapping("/password/request")
-    public ResponseEntity<String> requestPasswordReset(
+    public ResponseEntity<OtpLoginResponse> requestPasswordReset(
             @RequestBody PasswordResetRequest request
     ) {
 
-        authService.requestPasswordReset(
+        String otp = authService.requestPasswordReset(
                 request.phoneNumber()
         );
 
-        return ResponseEntity.ok("Password reset OTP generated");
+
+        return ResponseEntity.ok(
+                new OtpLoginResponse(
+                        "Password reset OTP generated",
+                        request.phoneNumber(),
+                        otp
+                )
+        );
     }
 
 
