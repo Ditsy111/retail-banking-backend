@@ -10,6 +10,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -52,12 +54,25 @@ public class AuthService {
         userRepository.save(user);
     }
 
+    private static final int MAX_FAILED_ATTEMPTS = 3;
+    private static final int LOCK_DURATION_HOURS = 24;
+
     public OtpLoginResponse login(LoginRequest request) {
 
         User user = userRepository
                 .findByEmail(request.getEmail())
                 .orElseThrow(() ->
                         new RuntimeException("Invalid email address"));
+
+        if (user.getLockUntil() != null) {
+            if (user.getLockUntil().isAfter(LocalDateTime.now())) {
+                throw new RuntimeException(
+                        "Account is locked for 24 hours due to 3 failed login attempts. Please try again later."
+                );
+            }
+            user.setLockUntil(null);
+            user.setFailedLoginAttempts(0);
+        }
 
         boolean passwordMatches =
                 passwordEncoder.matches(
@@ -66,7 +81,28 @@ public class AuthService {
                 );
 
         if (!passwordMatches) {
-            throw new RuntimeException("Password Invalid");
+            int attempts = (user.getFailedLoginAttempts() == null ? 0 : user.getFailedLoginAttempts()) + 1;
+            user.setFailedLoginAttempts(attempts);
+
+            if (attempts >= MAX_FAILED_ATTEMPTS) {
+                user.setLockUntil(LocalDateTime.now().plusHours(LOCK_DURATION_HOURS));
+                userRepository.save(user);
+                throw new RuntimeException(
+                        "Account locked for 24 hours due to 3 failed login attempts."
+                );
+            }
+
+            userRepository.save(user);
+            int remaining = MAX_FAILED_ATTEMPTS - attempts;
+            throw new RuntimeException(
+                    "Invalid password. " + remaining + " attempt(s) remaining before account lock."
+            );
+        }
+
+        if (user.getFailedLoginAttempts() == null || user.getFailedLoginAttempts() > 0 || user.getLockUntil() != null) {
+            user.setFailedLoginAttempts(0);
+            user.setLockUntil(null);
+            userRepository.save(user);
         }
 
         String otp=otpService.generateOtp(
@@ -118,6 +154,8 @@ public class AuthService {
         user.setPassword(
                 passwordEncoder.encode(newPassword)
         );
+        user.setFailedLoginAttempts(0);
+        user.setLockUntil(null);
 
         userRepository.save(user);
     }

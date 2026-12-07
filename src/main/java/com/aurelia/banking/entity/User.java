@@ -3,6 +3,8 @@ package com.aurelia.banking.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "users")
 @Getter
@@ -30,5 +32,10 @@ public class User {
 
     @Enumerated(EnumType.STRING)
     private Role role;
+
+    @Builder.Default
+    private Integer failedLoginAttempts = 0;
+
+    private LocalDateTime lockUntil;
 
 }
